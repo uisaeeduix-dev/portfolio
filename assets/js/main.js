@@ -9,6 +9,14 @@
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hasGsap = typeof window.gsap !== "undefined";
   if (!hasGsap) document.body.classList.add("no-gsap");
+  if (!hasGsap || prefersReduced) document.documentElement.classList.remove("anim");
+  /* شبكة أمان: لو تعطّل إعداد الظهور لأي سبب، اكشف كل المحتوى بدل ما يفضل مختفي */
+  const revealWatchdog = setTimeout(function () {
+    if (!window.__saeedRevealsReady) {
+      document.documentElement.classList.remove("anim");
+      document.querySelectorAll(".reveal").forEach(function (el) { el.style.opacity = "1"; });
+    }
+  }, 3500);
 
   /* ---------- المظهر (فاتح/داكن) ---------- */
   const root = document.documentElement;
@@ -222,7 +230,7 @@
         e.target.classList.toggle("is-active", e.isIntersecting);
       });
     }, { rootMargin: "-38% 0px -38% 0px" });
-    stepCards.forEach(function (c) { revealIO.observe(c); activeIO.observe(c); });
+    stepCards.forEach(function (c) { activeIO.observe(c); });
   }
 
   /* ---------- نموذج التواصل -> واتساب ---------- */
@@ -264,6 +272,9 @@
       .fromTo(".badge",
         { scale: 0.9, opacity: 0 },
         { scale: 1, opacity: 1, duration: 0.6 }, "-=0.35")
+      .fromTo(".hero__title",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.3 }, "-=0.35")
       .fromTo(".hero__title .h-line",
         { y: 40, opacity: 0 },
         { y: 0, opacity: 1, duration: 1, stagger: 0.12 }, "-=0.3")
@@ -309,4 +320,8 @@
       heroAnimEls.forEach(function (el) { el.style.opacity = "1"; });
     }
   }
+
+  /* وصلنا لآخر السكربت من غير أخطاء: نظام الظهور جاهز */
+  window.__saeedRevealsReady = true;
+  clearTimeout(revealWatchdog);
 })();
