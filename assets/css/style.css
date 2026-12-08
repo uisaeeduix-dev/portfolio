@@ -63,13 +63,13 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; overflow-x: clip; }
 body {
   font-family: "Thmanyah Sans", "Segoe UI", Tahoma, sans-serif;
   background: var(--bg);
   color: var(--ink);
   line-height: 1.5;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background .35s ease, color .35s ease;
 }
 img { display: block; }
@@ -77,6 +77,7 @@ a { color: inherit; text-decoration: none; }
 ul { list-style: none; }
 button { font-family: inherit; cursor: pointer; }
 ::selection { background: var(--ink); color: var(--bg); }
+section, footer, header { max-width: 100%; }
 
 /* صورة سعيد بقصّة Figma الدقيقة (نفس النسب في كل المواضع) */
 .avail__avatar, .footer__avatar { position: relative; overflow: hidden; border-radius: 50%; flex: none; }
@@ -194,12 +195,13 @@ button { font-family: inherit; cursor: pointer; }
 
 .hero__title { font-size: 60px; font-weight: 500; line-height: 1.25; letter-spacing: -.5px; }
 .hero__title .w700 { font-weight: 700; }
+.hero__title .h-line { display: inline-block; }
 .hero__sub { font-size: 16px; color: var(--ink-2); max-width: 482px; line-height: 1.6; }
 
 /* ---------- كاروسيل Mirelle ---------- */
 .carousel { width: 100%; }
 .carousel__viewport { position: relative; width: 100%; overflow: hidden; }
-.carousel__stage { position: absolute; left: 50%; top: 0; width: 2064px; height: 483px; margin-left: -1032px; transform-origin: top center; }
+.carousel__stage { position: absolute; left: 50%; top: 0; width: 2064px; height: 483px; transform: translateX(-50%); transform-origin: top center; }
 .car-card {
   position: absolute; border-radius: 32px; overflow: hidden;
   border: 4px solid #FAFAFA; background: var(--surface-2);
@@ -264,6 +266,7 @@ button { font-family: inherit; cursor: pointer; }
   transition: background .35s ease;
 }
 .about__main { flex: 1; display: flex; flex-direction: column; gap: 40px; padding: 48px 0; min-width: 0; }
+.about__text { display: flex; flex-direction: column; gap: 14px; }
 .about__statement { font-size: 24px; font-weight: 500; line-height: 45px; letter-spacing: -1.02px; max-width: 600px; }
 .about__stats {
   background: var(--bg); border-radius: 24px; padding: 24px 32px;
@@ -333,10 +336,8 @@ button { font-family: inherit; cursor: pointer; }
 .step-card {
   position: relative; background: var(--surface); border-radius: 16px; padding: 20px;
   display: flex; flex-direction: column; gap: 12px; align-items: flex-start;
-  transition: background .35s ease, opacity .6s cubic-bezier(.22, 1, .36, 1),
-    transform .6s cubic-bezier(.22, 1, .36, 1), box-shadow .5s ease;
+  transition: background .35s ease, box-shadow .5s ease;
 }
-.step-card.pre { opacity: .15; transform: translateY(26px); }
 .step-card.is-active { box-shadow: 0 16px 40px rgba(0, 0, 0, .08); }
 .step-card.is-active .step-card__dot { transform: scale(1.2); box-shadow: 0 0 0 6px var(--bg), 0 0 0 8px var(--ink); }
 .step-card__dot { transition: transform .4s cubic-bezier(.22, 1, .36, 1), box-shadow .4s ease; }
@@ -512,12 +513,18 @@ button { font-family: inherit; cursor: pointer; }
   .p-hero { padding-inline: 40px; }
   .p-body { width: calc(100% - 80px); }
 }
+@media (max-width: 1200px) {
+  .grid { flex-direction: column; align-items: center; }
+  .grid .card { width: 100%; max-width: 588px; }
+}
 @media (max-width: 1080px) {
   .nav__pill { display: none; }
   .how { flex-direction: column; }
   .how__intro { width: 100%; }
   .how__intro-sticky { position: static; }
   .how__viewport { height: auto; overflow: visible; -webkit-mask-image: none; mask-image: none; width: 100%; }
+  .how__cards { padding-inline-start: 28px; }
+  .step-card__dot { inset-inline-start: -28px; }
   .about__card { flex-direction: column; padding: 48px 32px; gap: 8px; }
   .about__main { padding: 0; align-items: center; text-align: center; }
   .about__stats { width: 100%; }
@@ -531,28 +538,43 @@ button { font-family: inherit; cursor: pointer; }
   .avail__t1, .avail__t2 { font-size: 17px; }
   .nav__actions .btn-roll { font-size: 16px; padding: 0 18px; }
   .hero { gap: 64px; padding-top: 32px; }
-  .hero__title { font-size: 40px; }
+  .hero__title { font-size: clamp(34px, 9vw, 60px); }
+  .badge { max-width: 92vw; }
+  .hero__sub { font-size: 17px; }
+  .projects { padding-inline: 20px; }
+  .footer__cols { flex-direction: column; }
   .sec-head__title, .p-hero__title { font-size: 38px; }
   .sec-head__sub { font-size: 16px; line-height: 27px; }
   .projects, .about, .contact, .p-others { padding-top: 56px; padding-bottom: 56px; gap: 48px; }
   .card { width: 100%; }
   .card__media { height: auto; aspect-ratio: 4 / 3; }
-  .strip .card { flex-basis: 320px; }
+  .strip .card { flex: 0 0 78vw; }
   .strip .card__media { height: auto; }
   .card__desc { font-size: 16px; line-height: 25px; }
   .about__statement { font-size: 20px; line-height: 36px; letter-spacing: -.4px; }
-  .about__portrait { transform: rotate(3deg); }
-  .about__photo { height: 240px; }
   .footer__surface { padding: 32px 24px 20px; }
   .footer__links { gap: 48px; }
   .footer__signature { height: 84px; }
   .footer__signature span { font-size: 120px; line-height: 114px; top: -51px; width: 700px; }
-  .p-hero__visual { height: 380px; }
+  .p-hero__visual { height: min(60vw, 520px); }
   .how__title { font-size: 30px; }
   .how__body { font-size: 18px; }
 }
+@media (max-width: 860px) {
+  .nav { padding-inline: 16px; }
+  .avail__t1, .avail__t2 { font-size: 17px; }
+  .nav__actions .btn-roll { height: 44px; font-size: 16px; padding: 0 18px; }
+  .theme-btn { width: 48px; height: 48px; }
+  .about__portrait-wrap { width: 100%; }
+  .about__portrait { transform: none; width: 100%; max-width: 420px; margin: 0 auto; }
+  .about__photo { height: 280px; }
+  .about__caption { text-align: center; }
+  .about__social { justify-content: center; }
+  .contact__photo { height: 240px; }
+}
 @media (max-width: 520px) {
   .nav, .hero, .projects, .about, .contact, .p-others, .p-hero { padding-inline: 20px; }
+  .nav { padding-inline: 16px; }
   .how { padding-inline: 20px; }
   .footer { padding-inline: 20px; }
   .p-body { width: calc(100% - 40px); padding: 48px 0; }
@@ -562,7 +584,6 @@ button { font-family: inherit; cursor: pointer; }
   .nav__actions { height: 56px; padding: 6px; }
   .nav__actions .btn-roll { height: 44px; font-size: 15px; }
   .theme-btn { width: 44px; height: 44px; }
-  .hero__title { font-size: 32px; }
   .sec-head__title, .p-hero__title { font-size: 30px; }
   .about__stats { flex-direction: column; align-items: flex-start; gap: 20px; }
   .stat-sep { width: 100%; height: 1px; }
