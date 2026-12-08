@@ -113,7 +113,12 @@ section, footer, header { max-width: 100%; }
    التنقل — Figma 219:2549
    ============================================================ */
 .nav { position: sticky; top: 0; z-index: 200; background: var(--surface); padding: 52px 120px 32px; transition: background .35s ease, padding .35s ease, box-shadow .35s ease; }
-.nav.is-scrolled { padding-top: 12px; padding-bottom: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .08); border-bottom: 1px solid var(--line); }
+.nav.is-scrolled { padding-top: 12px; padding-bottom: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .08); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 85%, transparent); backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5); }
+/* أوفرلاي ناعم ورا النافبار: تدرّج + بلور بيتلاشى لتحت */
+.nav::before, .nav::after { content: ""; position: absolute; inset-inline: 0; top: 100%; pointer-events: none; opacity: 0; transition: opacity .35s ease; }
+.nav::before { height: 72px; background: linear-gradient(to bottom, var(--surface), transparent); }
+.nav::after { height: 48px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(to bottom, #000, transparent); mask-image: linear-gradient(to bottom, #000, transparent); }
+.nav.is-scrolled::before, .nav.is-scrolled::after { opacity: 1; }
 [data-theme="dark"] .nav.is-scrolled { box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
 .nav__row {
   position: relative; max-width: var(--content); margin: 0 auto;
