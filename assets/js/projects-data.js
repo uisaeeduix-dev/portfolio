@@ -6,6 +6,10 @@
 const PROJECTS = [
   {
     slug: "nebras",
+    image: null,
+    cardCategory: "منصة تعليمية",
+    cardYear: "",
+    cardDesc: "داشبورد طالب لمنصة تعليمية متكاملة على الويب والموبايل، ببنية ومحتوى موحّدين يمنحان الطالب تجربة تعلّم متّسقة أينما كان.",
     name: "Nebras",
     nameAr: "نبراس",
     tagline: "داشبورد طالب لمنصة تعليمية متكاملة",
@@ -30,6 +34,10 @@ const PROJECTS = [
   },
   {
     slug: "khudha",
+    image: "assets/images/project-khudha.png",
+    cardCategory: "Web App",
+    cardYear: "2025",
+    cardDesc: "تطبيق لحجز وتأجير السيارات في السعودية، بتجربتين مترابطتين للمستخدم والسائق، من البحث والمقارنة حتى استلام السيارة وتسليمها.",
     name: "Khudha",
     nameAr: "خذها",
     tagline: "تطبيق حجز سيارات في السعودية — تطبيقان للمستخدم والسائق",
@@ -54,6 +62,10 @@ const PROJECTS = [
   },
   {
     slug: "binaat",
+    image: "assets/images/project-binaat.jpg",
+    cardCategory: "تطبيق جوّال",
+    cardYear: "",
+    cardDesc: "منصة تعليم وتأهيل تدعم الأمهات في تطوير حياتهن الشخصية والمهنية، عبر كورسات متخصصة ومسارات تعلّم مخصّصة لكل مستخدمة.",
     name: "Binnat",
     nameAr: "بناءات",
     tagline: "منصة تدعم الأمهات في تطوير حياتهن الشخصية والمهنية",
@@ -78,6 +90,10 @@ const PROJECTS = [
   },
   {
     slug: "otlobny",
+    image: "assets/images/project-atlobny.png",
+    cardCategory: "منظومة طلب وتوصيل",
+    cardYear: "",
+    cardDesc: "تصميم منظومة للطلب والتوصيل، تشمل تجربة العميل والسائق ولوحة إدارة المتجر، وتوضّح مسار الطلب والمهام الخاصة بكل طرف.",
     name: "Atlobny",
     nameAr: "اطلبني",
     tagline: "منصة توصيل عند الطلب — ثلاثة تطبيقات لثلاثة أدوار",
@@ -102,6 +118,10 @@ const PROJECTS = [
   },
   {
     slug: "maqani",
+    image: "assets/images/project-maqani.png",
+    cardCategory: "تطبيق جوّال",
+    cardYear: "",
+    cardDesc: "تطبيق سعودي لإدارة المراح، يجمع متابعة الحلال وسجلات الرؤوس وتنظيم الحظائر، مع مسار للاستشارات بين الطبيب وصاحب المراح.",
     name: "Maqani",
     nameAr: "مقاني",
     tagline: "إدارة المزارع والمواشي بالذكاء الاصطناعي",
@@ -127,6 +147,10 @@ const PROJECTS = [
   },
   {
     slug: "pharmakey",
+    image: "assets/images/project-pharmakey.png",
+    cardCategory: "موقع تعريفي",
+    cardYear: "2026",
+    cardDesc: "موقع تعريفي لنظام إدارة الصيدليات، يعرض وظائف المنتج ونموذجًا من لوحة البيانات، مع مسارات للاطلاع على الباقات أو طلب عرض توضيحي.",
     name: "Pharma Key",
     nameAr: "فارما كي",
     tagline: "نظام متكامل لإدارة الصيدليات",
@@ -199,6 +223,23 @@ function renderMockup(project, size) {
       </div>
     </div>
   </div>`;
+}
+
+
+/* ---------- صورة المشروع الحقيقية أو موك أب CSS عند غيابها ---------- */
+function renderProjectVisual(project, cls) {
+  if (project.image) {
+    return `<img class="${cls || ""}" src="${project.image}" alt="مشروع ${project.nameAr}" loading="lazy">`;
+  }
+  return renderMockup(project);
+}
+
+/* ترتيب العرض: الكاروسيل يبدأ من فارما كي (نافذة التركيز في التصميم)،
+   والشبكة تبدأ من اطلبني كما في تصميم Figma */
+const CAROUSEL_ORDER = ["pharmakey", "otlobny", "binaat", "maqani", "khudha", "nebras"];
+const GRID_ORDER = ["otlobny", "pharmakey", "khudha", "maqani", "binaat", "nebras"];
+function orderedProjects(order) {
+  return order.map((slug) => PROJECTS.find((p) => p.slug === slug)).filter(Boolean);
 }
 
 function projectUrl(project) {
