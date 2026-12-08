@@ -267,7 +267,7 @@ section, footer, header { max-width: 100%; }
 }
 .about__main { flex: 1; display: flex; flex-direction: column; gap: 40px; padding: 48px 0; min-width: 0; }
 .about__text { display: flex; flex-direction: column; gap: 14px; }
-.about__statement { font-size: 24px; font-weight: 500; line-height: 45px; letter-spacing: -1.02px; max-width: 600px; }
+.about__statement { font-size: 24px; font-weight: 500; line-height: 45px; letter-spacing: -0.5px; max-width: 640px; }
 .about__stats {
   background: var(--bg); border-radius: 24px; padding: 24px 32px;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -333,6 +333,11 @@ section, footer, header { max-width: 100%; }
   content: ""; position: absolute; top: 8px; bottom: 8px; inset-inline-start: 9px;
   width: 2px; background: var(--line); border-radius: 2px;
 }
+.how__cards::after {
+  content: ""; position: absolute; top: 8px; bottom: 8px; inset-inline-start: 9px;
+  width: 2px; background: var(--ink); border-radius: 2px;
+  transform: scaleY(var(--howp, 0)); transform-origin: top;
+}
 .step-card {
   position: relative; background: var(--surface); border-radius: 16px; padding: 20px;
   display: flex; flex-direction: column; gap: 12px; align-items: flex-start;
@@ -352,8 +357,11 @@ section, footer, header { max-width: 100%; }
 }
 .step-card__dot {
   position: absolute; top: 26px; inset-inline-start: -44px;
-  width: 20px; height: 20px; border-radius: 50%; background: var(--ink);
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--surface); border: 2px solid #DCDCDC; box-sizing: border-box;
+  transition: background .4s ease, border-color .4s ease, transform .4s cubic-bezier(.22, 1, .36, 1), box-shadow .4s ease;
 }
+.step-card.is-done .step-card__dot { background: var(--ink); border-color: var(--ink); }
 
 /* ============================================================
    تواصل — Figma 271:28390
@@ -373,8 +381,6 @@ section, footer, header { max-width: 100%; }
 .field input::placeholder, .field textarea::placeholder { color: var(--ph); }
 .field input:focus, .field textarea:focus { border-color: var(--ink); }
 .form__error { color: #D33; font-size: 15px; font-weight: 500; }
-.form__note { font-size: 14px; color: var(--ink-2); text-align: center; }
-.form__note a { text-decoration: underline; }
 
 .contact__side { width: 432px; flex: none; display: flex; flex-direction: column; gap: 16px; }
 .contact__photo { position: relative; height: 324px; border-radius: 40px; overflow: hidden; }
@@ -551,7 +557,7 @@ html.anim .reveal { opacity: 0; }
   .strip .card { flex: 0 0 78vw; }
   .strip .card__media { height: auto; }
   .card__desc { font-size: 16px; line-height: 25px; }
-  .about__statement { font-size: 20px; line-height: 36px; letter-spacing: -.4px; }
+  .about__statement { font-size: 24px; line-height: 42px; letter-spacing: -.5px; }
   .footer__surface { padding: 32px 24px 20px; }
   .footer__links { gap: 48px; }
   .footer__signature span { font-size: 120px; }
@@ -587,6 +593,7 @@ html.anim .reveal { opacity: 0; }
   .about__stats { flex-direction: column; align-items: flex-start; gap: 20px; }
   .stat-sep { width: 100%; height: 1px; }
   .footer__signature span { font-size: 84px; }
+  .about__statement { font-size: 20px; line-height: 34px; }
   .btn-roll { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
