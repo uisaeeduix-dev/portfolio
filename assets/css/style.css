@@ -79,8 +79,8 @@ button { font-family: inherit; cursor: pointer; }
 /* صورة سعيد بقصّة Figma الدقيقة (نفس النسب في كل المواضع) */
 .avail__avatar, .footer__avatar { position: relative; overflow: hidden; border-radius: 50%; flex: none; }
 .avail__avatar img, .footer__avatar img, .about__photo img, .contact__photo img {
-  position: absolute; max-width: none;
-  width: 213.04%; height: 284.21%; left: -55.09%; top: -8.59%;
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
   object-fit: cover;
 }
 
@@ -93,7 +93,9 @@ button { font-family: inherit; cursor: pointer; }
   padding: 0 28px; height: 52px; white-space: nowrap;
 }
 .btn-roll__view { display: block; height: 1em; overflow: hidden; }
-.btn-roll__roll { display: flex; flex-direction: column; transition: transform .28s cubic-bezier(.65, 0, .35, 1); }
+.btn-roll__roll { display: flex; flex-direction: column; transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+.btn-roll { transition: background .35s ease, color .35s ease, transform .18s ease; }
+.btn-roll:active { transform: scale(.97); }
 .btn-roll__roll span { display: block; height: 1em; line-height: 1; }
 .btn-roll:hover .btn-roll__roll, .btn-roll:focus-visible .btn-roll__roll { transform: translateY(-1em); }
 .btn-roll--full { width: 100%; }
@@ -171,7 +173,7 @@ button { font-family: inherit; cursor: pointer; }
 .badge {
   display: inline-flex; align-items: center; gap: 10px;
   background: var(--surface-2); border-radius: 999px; padding: 6px 14px 6px 8px;
-  transition: transform .25s ease, background .35s ease;
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1), background .35s ease;
 }
 .badge:hover { transform: translateY(-2px); }
 .badge__text { display: inline-flex; align-items: baseline; gap: 6px; }
@@ -195,7 +197,10 @@ button { font-family: inherit; cursor: pointer; }
   border: 4px solid #FAFAFA; background: var(--surface-2);
   box-shadow: var(--shadow-card); cursor: pointer;
 }
-.car-card__media { position: absolute; inset: 0; }
+.car-card { will-change: left, top, width, height, transform; }
+.car-card__media { position: absolute; inset: 0; overflow: hidden; }
+.car-card__media > img { transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+.car-card:hover .car-card__media > img { transform: scale(1.03); }
 .car-card__media > img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ============================================================
@@ -214,15 +219,15 @@ button { font-family: inherit; cursor: pointer; }
 
 .card { width: 588px; max-width: 100%; display: block; }
 .card__media { position: relative; height: 441px; border-radius: 16px; overflow: hidden; background: var(--surface-2); }
-.card__media > img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.22, .61, .36, 1); }
-.card:hover .card__media > img { transform: scale(1.04); }
+.card__media > img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.22, 1, .36, 1); will-change: transform; }
+.card:hover .card__media > img { transform: scale(1.05); }
 .card__desc {
   position: absolute; inset-inline: 0; bottom: 0; z-index: 3;
   padding: 56px 20px 20px;
   background: linear-gradient(to top, rgba(0, 0, 0, .9), rgba(0, 0, 0, 0));
   color: #FFF; font-size: 18px; line-height: 28px;
   opacity: 0; transform: translateY(16px);
-  transition: opacity .45s ease, transform .45s ease;
+  transition: opacity .5s cubic-bezier(.22, 1, .36, 1), transform .5s cubic-bezier(.22, 1, .36, 1);
   pointer-events: none;
 }
 .card:hover .card__desc, .card:focus-visible .card__desc { opacity: 1; transform: translateY(0); }
@@ -371,7 +376,7 @@ button { font-family: inherit; cursor: pointer; }
 /* ============================================================
    الفوتر — Figma 263:12831
    ============================================================ */
-.footer { background: var(--bg); padding: 40px 120px 0; overflow: hidden; transition: background .35s ease; }
+.footer { background: var(--surface); padding: 64px 120px 40px; overflow: hidden; transition: background .35s ease; }
 .footer__surface {
   max-width: var(--content); margin: 0 auto;
   background: var(--surface); border-radius: 32px; padding: 48px 48px 24px;
@@ -387,13 +392,15 @@ button { font-family: inherit; cursor: pointer; }
 .footer__links { display: flex; gap: 96px; }
 .footer__col { display: flex; flex-direction: column; gap: 14px; }
 .footer__col h3 { font-size: 22px; font-weight: 500; margin-bottom: 6px; }
-.footer__col a, .footer__plain { font-size: 16px; color: var(--ink-2); transition: color .25s ease; }
+.footer__col a, .footer__plain { font-size: 16px; color: var(--ink-2); transition: color .3s ease, transform .3s cubic-bezier(.22, 1, .36, 1); }
+.footer__col a:hover { color: var(--ink); transform: translateX(-3px); }
 .footer__col a:hover { color: var(--ink); }
 .footer__tagline { font-size: 12px; color: var(--ink-2); }
-.footer__signature { height: 145px; overflow: hidden; display: flex; justify-content: center; }
+.footer__signature { position: relative; height: 145px; overflow: hidden; }
 .footer__signature span {
-  font-size: 218px; font-weight: 500; line-height: 1.2; white-space: nowrap;
-  transform: translateY(-44%);
+  position: absolute; left: 50%; top: -92px; transform: translateX(-50%);
+  width: 1200px; max-width: none; text-align: center;
+  font-size: 218px; font-weight: 500; line-height: 208px; white-space: nowrap;
   background: linear-gradient(180deg, var(--sig-from), var(--sig-to));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
@@ -531,7 +538,7 @@ button { font-family: inherit; cursor: pointer; }
   .footer__surface { padding: 32px 24px 20px; }
   .footer__links { gap: 48px; }
   .footer__signature { height: 84px; }
-  .footer__signature span { font-size: 120px; }
+  .footer__signature span { font-size: 120px; line-height: 114px; top: -51px; width: 700px; }
   .p-hero__visual { height: 380px; }
   .how__title { font-size: 30px; }
   .how__body { font-size: 18px; }
@@ -551,7 +558,7 @@ button { font-family: inherit; cursor: pointer; }
   .sec-head__title, .p-hero__title { font-size: 30px; }
   .about__stats { flex-direction: column; align-items: flex-start; gap: 20px; }
   .stat-sep { width: 100%; height: 1px; }
-  .footer__signature span { font-size: 84px; }
+  .footer__signature span { font-size: 84px; line-height: 80px; top: -35px; width: 480px; }
   .footer__signature { height: 60px; }
   .btn-roll { font-size: 17px; }
 }
