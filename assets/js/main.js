@@ -1,10 +1,14 @@
 /* ============================================================
-   main.js — منطق مشترك للموقع كله + منطق الصفحة الرئيسية
+   main.js — منطق مشترك + الصفحة الرئيسية
+   الكاروسيل مطابق لمواصفات مكوّن Mirelle في Figma:
+   تقدّم تلقائي كل 3.2 ثانية، انتقال 720ms، إيقاف عند تمرير المؤشر
+   فوق البطاقة الكبيرة، والضغط على بطاقة جانبية يقدّم إليها.
    ============================================================ */
 (function () {
   "use strict";
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hasGsap = typeof window.gsap !== "undefined";
+  if (!hasGsap) document.body.classList.add("no-gsap");
 
   /* ---------- المظهر (فاتح/داكن) ---------- */
   const root = document.documentElement;
@@ -14,212 +18,173 @@
   } catch (e) {}
   const themeBtn = document.getElementById("themeToggle");
   if (themeBtn) {
-    themeBtn.addEventListener("click", () => {
+    themeBtn.addEventListener("click", function () {
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       try { localStorage.setItem("saeed-theme", next); } catch (e) {}
     });
   }
 
-  /* ---------- قائمة الموبايل ---------- */
-  const burger = document.getElementById("navBurger");
-  const navLinks = document.getElementById("navLinks");
-  if (burger && navLinks) {
-    burger.addEventListener("click", () => {
-      const open = navLinks.classList.toggle("open");
-      burger.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    navLinks.querySelectorAll("a").forEach((a) =>
-      a.addEventListener("click", () => navLinks.classList.remove("open"))
-    );
+  /* ---------- بطاقة مشروع بمقاس تصميم Figma ---------- */
+  function buildCard(project) {
+    const cat = project.cardYear
+      ? `${project.cardCategory}<span class="sep"></span>${project.cardYear}`
+      : project.cardCategory;
+    return `
+      <a class="card" href="${projectUrl(project)}" aria-label="مشروع ${project.nameAr}">
+        <div class="card__media">
+          ${renderProjectVisual(project)}
+          <p class="card__desc">${project.cardDesc}</p>
+        </div>
+        <div class="card__meta">
+          <h3 class="card__title">${project.nameAr}</h3>
+          <span class="card__cat">${cat}</span>
+        </div>
+      </a>`;
   }
-
-  /* ---------- سنة الفوتر ---------- */
-  const yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-  /* ---------- الظهور عند التمرير (GSAP) ---------- */
-  if (hasGsap && !prefersReduced && window.ScrollTrigger) {
-    gsap.registerPlugin(ScrollTrigger);
-    gsap.utils.toArray(".reveal").forEach((el) => {
-      gsap.fromTo(
-        el,
-        { y: 36, opacity: 0 },
-        {
-          y: 0, opacity: 1, duration: 0.9, ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 88%" },
-        }
-      );
-    });
-  }
-
-  /* ==========================================================
-     الصفحة الرئيسية فقط
-     ========================================================== */
 
   /* ---------- شبكة المشاريع ---------- */
   const grid = document.getElementById("projectsGrid");
   if (grid && typeof PROJECTS !== "undefined") {
-    grid.innerHTML = PROJECTS.map(
-      (p) => `
-      <a class="card reveal" href="${projectUrl(p)}">
-        <span class="card__visual">${renderMockup(p)}</span>
-        <span class="card__info">
-          <span class="card__top">
-            <b>${p.nameAr}</b>
-            <em>${p.name}</em>
-          </span>
-          <span class="card__tag">${p.tagline}</span>
-          <span class="card__meta">${p.type} · ${p.platforms}</span>
-        </span>
-      </a>`
-    ).join("");
-
-    // إعادة ربط الظهور عند التمرير للكروت المولّدة
-    if (hasGsap && !prefersReduced && window.ScrollTrigger) {
-      gsap.utils.toArray("#projectsGrid .reveal").forEach((el, i) => {
-        gsap.fromTo(
-          el,
-          { y: 40, opacity: 0 },
-          {
-            y: 0, opacity: 1, duration: 0.85, delay: (i % 2) * 0.12, ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 90%" },
-          }
-        );
-      });
-    }
+    grid.innerHTML = orderedProjects(GRID_ORDER).map(buildCard).join("");
   }
 
-  /* ---------- كاروسيل الهيرو ---------- */
+  /* ============================================================
+     كاروسيل Mirelle — قوس نوافذ حول نافذة مركزية 380×380
+     إحداثيات المسرح 2064×483 من التصميم، وتُصغّر بالتحجيم عند الحاجة
+     ============================================================ */
   const stage = document.getElementById("carouselStage");
+  const viewport = stage ? stage.parentElement : null;
+
   if (stage && typeof PROJECTS !== "undefined") {
-    const dotsWrap = document.getElementById("carouselDots");
-    const caption = document.getElementById("carouselCaption");
-    const N = PROJECTS.length;
-    let current = 4; // يبدأ بـ «مقاني» — آخر الأعمال
-    let timer = null;
+    /* خانات القوس: إزاحة أفقية عن المركز، العرض، الارتفاع العلوي، الميل، الترتيب */
+    const SLOTS = [
+      { off: -3, dx: -970, w: 200, top: 272, rot: -16, z: 1 },
+      { off: -2, dx: -695, w: 200, top: 216, rot: -12, z: 2 },
+      { off: -1, dx: -385, w: 260, top: 116, rot: -6,  z: 4 },
+      { off:  0, dx: 0,    w: 380, top: 0,   rot: 0,   z: 7 },
+      { off:  1, dx: 385,  w: 260, top: 116, rot: 6,   z: 4 },
+      { off:  2, dx: 695,  w: 200, top: 216, rot: 12,  z: 2 },
+      { off:  3, dx: 970,  w: 200, top: 272, rot: 16,  z: 1 }
+    ];
+    /* 7 نوافذ و6 مشاريع: Nebras يظهر في نافذتين متقابلتين بالقوس */
+    const order = orderedProjects(CAROUSEL_ORDER.concat("nebras"));
+    const N = order.length;
+    let focusIdx = 0;
+    let paused = false;
 
-    stage.innerHTML = PROJECTS.map(
-      (p, i) => `
-      <article class="car-card" data-index="${i}" role="button" tabindex="0"
-               aria-label="مشروع ${p.nameAr}">
-        ${renderMockup(p)}
-        <span class="car-card__label"><b>${p.nameAr}</b><em>${p.type}</em></span>
-      </article>`
-    ).join("");
-
-    dotsWrap.innerHTML = PROJECTS.map(
-      (p, i) => `<button type="button" class="dot" data-index="${i}" aria-label="الذهاب لمشروع ${p.nameAr}"></button>`
-    ).join("");
-
-    const cards = Array.from(stage.querySelectorAll(".car-card"));
-    const dots = Array.from(dotsWrap.querySelectorAll(".dot"));
-
-    function offsetOf(i) {
-      let d = i - current;
-      if (d > N / 2) d -= N;
-      if (d < -N / 2) d += N;
-      return d;
-    }
-
-    function layout(animate) {
-      cards.forEach((card, i) => {
-        const d = offsetOf(i);
-        const ad = Math.abs(d);
-        const props = {
-          xPercent: -50,
-          yPercent: -50,
-          x: d * 240,
-          y: ad * 30,
-          scale: Math.max(0.55, 1 - ad * 0.18),
-          opacity: ad > 2 ? 0 : 1 - ad * 0.25,
-          zIndex: 10 - ad,
-          rotate: d * 3,
-        };
-        card.classList.toggle("is-center", d === 0);
-        card.style.pointerEvents = ad > 2 ? "none" : "auto";
-        if (hasGsap && animate && !prefersReduced) {
-          gsap.to(card, { ...props, duration: 0.72, ease: "power3.inOut" });
-        } else if (hasGsap) {
-          gsap.set(card, props);
+    const windows = SLOTS.map(function (slot) {
+      const el = document.createElement("div");
+      el.className = "car-card";
+      el.dataset.offset = slot.off;
+      el.style.width = slot.w + "px";
+      el.style.height = slot.w + "px";
+      el.style.left = 1032 + slot.dx - slot.w / 2 + "px";
+      el.style.top = slot.top + "px";
+      el.style.zIndex = slot.z;
+      el.style.transform = "rotate(" + slot.rot + "deg)";
+      el.innerHTML = '<div class="car-card__media"></div>';
+      el.setAttribute("role", "button");
+      el.addEventListener("click", function () {
+        const off = parseInt(el.dataset.offset, 10);
+        const project = order[(focusIdx + off + N) % N];
+        if (off === 0) {
+          window.location.href = projectUrl(project);
         } else {
-          card.style.transform = `translate(-50%,-50%) translate(${props.x}px,${props.y}px) scale(${props.scale}) rotate(${props.rotate}deg)`;
-          card.style.opacity = props.opacity;
-          card.style.zIndex = props.zIndex;
+          goTo((focusIdx + off + N) % N);
         }
       });
-      dots.forEach((dot, i) => dot.classList.toggle("active", i === current));
-      const p = PROJECTS[current];
-      caption.innerHTML = `<b>${p.nameAr}</b> — ${p.tagline} · <a href="${projectUrl(p)}">شوف دراسة الحالة</a>`;
-    }
+      if (slot.off === 0) {
+        el.addEventListener("mouseenter", function () { paused = true; });
+        el.addEventListener("mouseleave", function () { paused = false; });
+      }
+      stage.appendChild(el);
+      return el;
+    });
 
-    function go(next) {
-      current = ((next % N) + N) % N;
-      layout(true);
-    }
-    function startAuto() {
-      stopAuto();
-      if (prefersReduced) return;
-      timer = setInterval(() => go(current + 1), 3200);
-    }
-    function stopAuto() {
-      if (timer) clearInterval(timer);
-      timer = null;
-    }
-
-    cards.forEach((card, i) => {
-      const activate = () => {
-        if (offsetOf(i) === 0) window.location.href = projectUrl(PROJECTS[i]);
-        else { go(i); startAuto(); }
-      };
-      card.addEventListener("click", activate);
-      card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
+    function render(animate) {
+      windows.forEach(function (el) {
+        const off = parseInt(el.dataset.offset, 10);
+        const project = order[(focusIdx + off + N) % N];
+        const media = el.firstElementChild;
+        media.innerHTML = renderProjectVisual(project);
+        el.setAttribute("aria-label", "مشروع " + project.nameAr + (off === 0 ? " — افتح التفاصيل" : " — انتقل إليه"));
+        if (animate && hasGsap && !prefersReduced) {
+          gsap.fromTo(media, { opacity: 0.2, scale: 1.07 }, { opacity: 1, scale: 1, duration: 0.72, ease: "power2.out" });
+        }
       });
-    });
-    dots.forEach((dot, i) => dot.addEventListener("click", () => { go(i); startAuto(); }));
-    document.getElementById("carNext").addEventListener("click", () => { go(current + 1); startAuto(); });
-    document.getElementById("carPrev").addEventListener("click", () => { go(current - 1); startAuto(); });
+    }
 
-    // إيقاف مؤقت عند المرور على الكاروسيل + عند إخفاء التبويب
-    const carousel = document.getElementById("carousel");
-    carousel.addEventListener("mouseenter", stopAuto);
-    carousel.addEventListener("mouseleave", startAuto);
-    carousel.addEventListener("touchstart", stopAuto, { passive: true });
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stopAuto(); else startAuto();
-    });
+    function goTo(idx) {
+      focusIdx = idx;
+      render(true);
+      restart();
+    }
 
-    layout(false);
-    startAuto();
+    let timer = null;
+    function restart() {
+      if (timer) clearInterval(timer);
+      if (prefersReduced) return;
+      timer = setInterval(function () {
+        if (!paused && !document.hidden) {
+          focusIdx = (focusIdx + 1) % N;
+          render(true);
+        }
+      }, 3200);
+    }
+
+    /* تحجيم المسرح ليناسب عرض الشاشة دون كسر التناسق */
+    function fit() {
+      const w = viewport.clientWidth;
+      const s = Math.min(1, Math.max(w / 1440, 0.3));
+      stage.style.transform = "scale(" + s + ")";
+      viewport.style.height = 483 * s + "px";
+    }
+    window.addEventListener("resize", fit);
+    fit();
+    render(false);
+    restart();
   }
 
   /* ---------- نموذج التواصل -> واتساب ---------- */
   const form = document.getElementById("contactForm");
   if (form) {
-    form.addEventListener("submit", (e) => {
+    const error = document.getElementById("formError");
+    form.addEventListener("submit", function (e) {
       e.preventDefault();
-      const data = new FormData(form);
-      const name = (data.get("name") || "").toString().trim();
-      const email = (data.get("email") || "").toString().trim();
-      const company = (data.get("company") || "").toString().trim();
-      const brief = (data.get("brief") || "").toString().trim();
-      const error = document.getElementById("formError");
+      const name = document.getElementById("fName").value.trim();
+      const email = document.getElementById("fEmail").value.trim();
+      const company = document.getElementById("fCompany").value.trim();
+      const brief = document.getElementById("fBrief").value.trim();
       if (!name || !email || !brief) {
         if (error) error.hidden = false;
         return;
       }
       if (error) error.hidden = true;
       const lines = [
-        "مرحبًا سعيد، أنا " + name,
-        company ? "الشركة/الموقع: " + company : null,
-        "الإيميل: " + email,
+        "مرحبًا سعيد، أنا " + name + ".",
         "",
-        "نبذة المشروع:",
+        "نبذة عن المشروع:",
         brief,
-      ].filter((l) => l !== null);
+        "",
+        "الإيميل: " + email
+      ];
+      if (company) lines.push("الشركة/الموقع: " + company);
       const url = "https://wa.me/201556336376?text=" + encodeURIComponent(lines.join("\n"));
       window.open(url, "_blank", "noopener");
     });
+  }
+
+  /* ---------- الظهور عند التمرير (GSAP) ---------- */
+  if (hasGsap && !prefersReduced && typeof ScrollTrigger !== "undefined") {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray(".reveal").forEach(function (el) {
+      gsap.fromTo(el,
+        { y: 36, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.9, ease: "power3.out",
+          scrollTrigger: { trigger: el, start: "top 88%" } });
+    });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function (el) { el.style.opacity = "1"; });
   }
 })();
