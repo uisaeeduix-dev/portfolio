@@ -8,7 +8,7 @@
 
   const params = new URLSearchParams(window.location.search);
   const slug = params.get("id");
-  const project = getProject(slug) || PROJECTS[0];
+  const project = PROJECTS.find(function (p) { return p.slug === slug; }) || PROJECTS[0];
   if (!project) return;
 
   document.title = project.nameAr + " — سعيد أحمد";
@@ -20,7 +20,7 @@
     if (el) el.textContent = text;
   };
   set("pType", project.type);
-  set("pTitle", project.nameAr + " | " + project.nameEn);
+  set("pTitle", project.nameAr + " | " + project.name);
   set("pTagline", project.tagline);
   set("pOverview", project.overview);
   set("pChallenge", project.challenge);
@@ -28,7 +28,7 @@
 
   const meta = document.getElementById("pMeta");
   if (meta) {
-    const items = [project.platform, project.year, project.status].filter(Boolean);
+    const items = [project.platforms, project.cardYear, project.latest ? "أحدث أعمالي" : ""].filter(Boolean);
     meta.innerHTML = items.map(function (t) { return "<li>" + t + "</li>"; }).join("");
   }
 
