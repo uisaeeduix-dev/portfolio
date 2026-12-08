@@ -67,83 +67,140 @@
       { off:  2, dx: 695,  w: 200, top: 216, rot: 12,  z: 2 },
       { off:  3, dx: 970,  w: 200, top: 272, rot: 16,  z: 1 }
     ];
-    /* 7 نوافذ و6 مشاريع: Nebras يظهر في نافذتين متقابلتين بالقوس */
-    const order = orderedProjects(CAROUSEL_ORDER.concat("nebras"));
+    const DUR = 0.72; /* مدة الانتقال بمواصفات Figma */
+    const order = orderedProjects(CAROUSEL_ORDER);
     const N = order.length;
     let focusIdx = 0;
     let paused = false;
+    let animating = false;
+    let queuedSteps = 0;
 
-    const windows = SLOTS.map(function (slot) {
+    function slotGeom(slot) {
+      return {
+        left: 1032 + slot.dx - slot.w / 2,
+        top: slot.top,
+        width: slot.w,
+        height: slot.w,
+        rotation: slot.rot,
+        zIndex: slot.z
+      };
+    }
+    function paint(win) {
+      const project = order[((win.proj % N) + N) % N];
+      if (win.painted !== project.slug) {
+        win.painted = project.slug;
+        win.media.innerHTML = renderProjectVisual(project);
+      }
+      win.el.setAttribute("aria-label", "مشروع " + project.nameAr +
+        (win.slot.off === 0 ? " — افتح التفاصيل" : " — انتقل إليه"));
+    }
+
+    /* كل نافذة تحتفظ بمشروعها وتنزلق فعليًا على القوس لخانة جارتها */
+    const wins = SLOTS.map(function (slot, i) {
       const el = document.createElement("div");
       el.className = "car-card";
-      el.dataset.offset = slot.off;
-      el.style.width = slot.w + "px";
-      el.style.height = slot.w + "px";
-      el.style.left = 1032 + slot.dx - slot.w / 2 + "px";
-      el.style.top = slot.top + "px";
-      el.style.zIndex = slot.z;
-      el.style.transform = "rotate(" + slot.rot + "deg)";
-      el.innerHTML = '<div class="car-card__media"></div>';
       el.setAttribute("role", "button");
+      el.innerHTML = '<div class="car-card__media"></div>';
+      const win = { el: el, media: el.firstElementChild, slot: slot, proj: i - 3 };
+      const g = slotGeom(slot);
+      el.style.left = g.left + "px";
+      el.style.top = g.top + "px";
+      el.style.width = g.width + "px";
+      el.style.height = g.height + "px";
+      el.style.zIndex = g.zIndex;
+      el.style.transform = "rotate(" + g.rotation + "deg)";
       el.addEventListener("click", function () {
-        const off = parseInt(el.dataset.offset, 10);
-        const project = order[(focusIdx + off + N) % N];
+        const off = win.slot.off;
         if (off === 0) {
+          const project = order[((win.proj % N) + N) % N];
           window.location.href = projectUrl(project);
         } else {
-          goTo((focusIdx + off + N) % N);
+          queuedSteps += off;
+          pump();
         }
       });
-      if (slot.off === 0) {
-        el.addEventListener("mouseenter", function () { paused = true; });
-        el.addEventListener("mouseleave", function () { paused = false; });
-      }
+      el.addEventListener("mouseenter", function () { if (win.slot.off === 0) paused = true; });
+      el.addEventListener("mouseleave", function () { if (win.slot.off === 0) paused = false; });
       stage.appendChild(el);
-      return el;
+      paint(win);
+      return win;
     });
 
-    function render(animate) {
-      windows.forEach(function (el) {
-        const off = parseInt(el.dataset.offset, 10);
-        const project = order[(focusIdx + off + N) % N];
-        const media = el.firstElementChild;
-        media.innerHTML = renderProjectVisual(project);
-        el.setAttribute("aria-label", "مشروع " + project.nameAr + (off === 0 ? " — افتح التفاصيل" : " — انتقل إليه"));
-        if (animate && hasGsap && !prefersReduced) {
-          gsap.fromTo(media, { opacity: 0.2, scale: 1.07 }, { opacity: 1, scale: 1, duration: 0.72, ease: "power2.out" });
+    function step(dir) {
+      animating = true;
+      focusIdx = (((focusIdx + dir) % N) + N) % N;
+      wins.forEach(function (win) {
+        const idx = SLOTS.indexOf(win.slot);
+        let nIdx = idx - dir;
+        if (nIdx < 0 || nIdx >= SLOTS.length) {
+          /* النافذة الطرفية تلف للطرف التاني: تختفي، تتبدل، وتظهر هناك */
+          nIdx = dir > 0 ? SLOTS.length - 1 : 0;
+          win.slot = SLOTS[nIdx];
+          win.proj += dir * SLOTS.length;
+          const g = slotGeom(win.slot);
+          if (hasGsap && !prefersReduced) {
+            gsap.timeline({ onComplete: function () { paint(win); } })
+              .to(win.el, { opacity: 0, duration: 0.18, ease: "power1.out" })
+              .set(win.el, { left: g.left, top: g.top, width: g.width, height: g.height,
+                             rotation: g.rotation, zIndex: g.zIndex })
+              .to(win.el, { opacity: 1, duration: 0.3, ease: "power1.in", delay: 0.1 });
+          } else {
+            win.el.style.left = g.left + "px";
+            win.el.style.top = g.top + "px";
+            win.el.style.width = g.width + "px";
+            win.el.style.height = g.height + "px";
+            win.el.style.zIndex = g.zIndex;
+            win.el.style.transform = "rotate(" + g.rotation + "deg)";
+            paint(win);
+          }
+          return;
+        }
+        win.slot = SLOTS[nIdx];
+        const g = slotGeom(win.slot);
+        if (hasGsap && !prefersReduced) {
+          gsap.to(win.el, { left: g.left, top: g.top, width: g.width, height: g.height,
+            rotation: g.rotation, duration: DUR, ease: "power3.inOut",
+            onStart: function () { win.el.style.zIndex = g.zIndex; },
+            onComplete: function () {
+              paint(win);
+              if (win.slot.off === 0) { animating = false; pump(); }
+            } });
+        } else {
+          win.el.style.left = g.left + "px";
+          win.el.style.top = g.top + "px";
+          win.el.style.width = g.width + "px";
+          win.el.style.height = g.height + "px";
+          win.el.style.zIndex = g.zIndex;
+          win.el.style.transform = "rotate(" + g.rotation + "deg)";
+          paint(win);
         }
       });
+      if (!hasGsap || prefersReduced) { animating = false; pump(); }
     }
 
-    function goTo(idx) {
-      focusIdx = idx;
-      render(true);
-      restart();
+    function pump() {
+      if (animating || queuedSteps === 0) return;
+      const dir = queuedSteps > 0 ? 1 : -1;
+      queuedSteps -= dir;
+      step(dir);
     }
 
-    let timer = null;
-    function restart() {
-      if (timer) clearInterval(timer);
-      if (prefersReduced) return;
-      timer = setInterval(function () {
-        if (!paused && !document.hidden) {
-          focusIdx = (focusIdx + 1) % N;
-          render(true);
-        }
+    /* تقدّم تلقائي كل 3.2 ثانية بمواصفات Figma */
+    if (!prefersReduced) {
+      setInterval(function () {
+        if (!paused && !document.hidden && !animating && queuedSteps === 0) step(1);
       }, 3200);
     }
 
     /* تحجيم المسرح ليناسب عرض الشاشة دون كسر التناسق */
     function fit() {
       const w = viewport.clientWidth;
-      const s = Math.min(1, Math.max(w / 1440, 0.3));
-      stage.style.transform = "scale(" + s + ")";
-      viewport.style.height = 483 * s + "px";
+      const sc = Math.min(1, Math.max(w / 1440, 0.3));
+      stage.style.transform = "scale(" + sc + ")";
+      viewport.style.height = 483 * sc + "px";
     }
     window.addEventListener("resize", fit);
     fit();
-    render(false);
-    restart();
   }
 
   /* ---------- نموذج التواصل -> واتساب ---------- */
