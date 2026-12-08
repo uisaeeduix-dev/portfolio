@@ -25,6 +25,8 @@
     });
   }
 
+  let heroCards = []; /* نوافذ الكاروسيل — تُملأ عند بنائه لاستخدامها في تايملاين دخول الهيرو */
+
   /* ---------- بطاقة مشروع بمقاس تصميم Figma ---------- */
   function buildCard(project) {
     const cat = project.cardYear
@@ -125,6 +127,8 @@
       paint(win);
       return win;
     });
+    heroCards = wins.map(function (w) { return w.el; });
+    if (hasGsap && !prefersReduced) gsap.set(heroCards, { y: 60, opacity: 0 });
 
     function step(dir) {
       animating = true;
@@ -163,7 +167,13 @@
             onStart: function () { win.el.style.zIndex = g.zIndex; },
             onComplete: function () {
               paint(win);
-              if (win.slot.off === 0) { animating = false; pump(); }
+              if (win.slot.off === 0) {
+                /* استقرار خفيف لبطاقة المركز بعد وصولها */
+                gsap.timeline()
+                  .to(win.media, { scale: 1.015, duration: 0.18, ease: "power2.out" })
+                  .to(win.media, { scale: 1, duration: 0.32, ease: "power2.inOut" });
+                animating = false; pump();
+              }
             } });
         } else {
           win.el.style.left = g.left + "px";
@@ -192,15 +202,27 @@
       }, 3200);
     }
 
-    /* تحجيم المسرح ليناسب عرض الشاشة دون كسر التناسق */
+    /* تحجيم المسرح: على الشاشات الصغيرة تُقصّ النوافذ الجانبية خارج الشاشة
+       وتبقى بطاقة المركز (380) بحجم مقروء دائمًا */
     function fit() {
-      const w = viewport.clientWidth;
-      const sc = Math.min(1, Math.max(w / 1440, 0.3));
-      stage.style.transform = "scale(" + sc + ")";
+      const w = window.innerWidth;
+      const sc = w >= 1024 ? Math.min(1, w / 2064) : w >= 768 ? w / 1400 : w / 900;
+      stage.style.transform = "translateX(-50%) scale(" + sc + ")";
       viewport.style.height = 483 * sc + "px";
     }
     window.addEventListener("resize", fit);
     fit();
+  }
+
+  /* ---------- كروت «إزاي بشتغل»: تفعيل الكارت اللي في منتصف الشاشة ---------- */
+  const stepCards = document.querySelectorAll(".step-card");
+  if (stepCards.length && "IntersectionObserver" in window && !prefersReduced) {
+    const activeIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        e.target.classList.toggle("is-active", e.isIntersecting);
+      });
+    }, { rootMargin: "-38% 0px -38% 0px" });
+    stepCards.forEach(function (c) { revealIO.observe(c); activeIO.observe(c); });
   }
 
   /* ---------- نموذج التواصل -> واتساب ---------- */
@@ -232,16 +254,59 @@
     });
   }
 
+  /* ---------- دخول الهيرو (GSAP تايملاين) ---------- */
+  const heroAnimEls = document.querySelectorAll(".hero-anim");
+  if (hasGsap && !prefersReduced && document.querySelector(".hero")) {
+    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+    tl.fromTo(".nav__row > *",
+        { y: -16, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.7, stagger: 0.08 })
+      .fromTo(".badge",
+        { scale: 0.9, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.6 }, "-=0.35")
+      .fromTo(".hero__title .h-line",
+        { y: 40, opacity: 0 },
+        { y: 0, opacity: 1, duration: 1, stagger: 0.12 }, "-=0.3")
+      .fromTo(".hero__sub",
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8 }, "-=0.6");
+    if (heroCards.length) {
+      tl.fromTo(heroCards,
+        { y: 60, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.9, stagger: 0.06 }, "-=0.5");
+    }
+  }
+
   /* ---------- الظهور عند التمرير (GSAP) ---------- */
-  if (hasGsap && !prefersReduced && typeof ScrollTrigger !== "undefined") {
+  const canScroll = hasGsap && !prefersReduced && typeof ScrollTrigger !== "undefined";
+  if (canScroll) {
     gsap.registerPlugin(ScrollTrigger);
-    gsap.utils.toArray(".reveal").forEach(function (el) {
+    gsap.utils.toArray(".reveal:not(.hero-anim)").forEach(function (el) {
       gsap.fromTo(el,
-        { y: 36, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.9, ease: "power3.out",
+        { y: 28, opacity: 0, scale: 0.985 },
+        { y: 0, opacity: 1, scale: 1, duration: 1, ease: "power3.out",
           scrollTrigger: { trigger: el, start: "top 88%" } });
     });
+    /* تتابع ناعم لكروت شبكة المشاريع وكروت خطوات العمل */
+    [".grid .card", ".step-card"].forEach(function (sel) {
+      const items = gsap.utils.toArray(sel);
+      if (!items.length) return;
+      gsap.set(items, { opacity: 0 });
+      ScrollTrigger.batch(items, {
+        start: "top 90%",
+        onEnter: function (els) {
+          gsap.fromTo(els,
+            { y: 28, opacity: 0, scale: 0.985 },
+            { y: 0, opacity: 1, scale: 1, duration: 1, ease: "power3.out", stagger: 0.09, overwrite: true });
+        }
+      });
+    });
   } else {
-    document.querySelectorAll(".reveal").forEach(function (el) { el.style.opacity = "1"; });
+    /* بدون ScrollTrigger: أظهر عناصر الظهور العادية فورًا */
+    document.querySelectorAll(".reveal:not(.hero-anim)").forEach(function (el) { el.style.opacity = "1"; });
+    /* عناصر الهيرو يتولاها التايملاين — لو مش هيشتغل (مفيش GSAP أو حركة مخفضة) أظهرها */
+    if (!hasGsap || prefersReduced) {
+      heroAnimEls.forEach(function (el) { el.style.opacity = "1"; });
+    }
   }
 })();
