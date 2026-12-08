@@ -396,7 +396,7 @@ section, footer, header { max-width: 100%; }
 .footer__brand { display: flex; flex-direction: column; gap: 16px; max-width: 420px; }
 .footer__identity { display: flex; align-items: center; gap: 12px; }
 .footer__avatar { width: 52px; height: 52px; }
-.footer__logo { font-size: 34px; font-weight: 500; }
+.footer__logo { font-size: 34px; font-weight: 500; line-height: 44px; }
 .footer__statement { font-size: 18px; line-height: 28px; }
 .footer__links { display: flex; gap: 96px; }
 .footer__col { display: flex; flex-direction: column; gap: 14px; }
@@ -405,11 +405,11 @@ section, footer, header { max-width: 100%; }
 .footer__col a:hover { color: var(--ink); transform: translateX(-3px); }
 .footer__col a:hover { color: var(--ink); }
 .footer__tagline { font-size: 12px; color: var(--ink-2); }
-.footer__signature { position: relative; height: 145px; overflow: hidden; }
+.footer__signature { position: relative; padding-top: 16px; }
 .footer__signature span {
-  position: absolute; left: 50%; top: -92px; transform: translateX(-50%);
-  width: 1200px; max-width: none; text-align: center;
-  font-size: 218px; font-weight: 500; line-height: 208px; white-space: nowrap;
+  display: block;
+  width: 1200px; max-width: 100%; margin: 0 auto; text-align: center;
+  font-size: 218px; font-weight: 500; line-height: 1.22; white-space: nowrap;
   background: linear-gradient(180deg, var(--sig-from), var(--sig-to));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
@@ -499,7 +499,7 @@ section, footer, header { max-width: 100%; }
 /* ============================================================
    الظهور عند التمرير
    ============================================================ */
-.reveal { opacity: 0; }
+html.anim .reveal { opacity: 0; }
 .no-gsap .reveal { opacity: 1; }
 
 /* ============================================================
@@ -554,8 +554,7 @@ section, footer, header { max-width: 100%; }
   .about__statement { font-size: 20px; line-height: 36px; letter-spacing: -.4px; }
   .footer__surface { padding: 32px 24px 20px; }
   .footer__links { gap: 48px; }
-  .footer__signature { height: 84px; }
-  .footer__signature span { font-size: 120px; line-height: 114px; top: -51px; width: 700px; }
+  .footer__signature span { font-size: 120px; }
   .p-hero__visual { height: min(60vw, 520px); }
   .how__title { font-size: 30px; }
   .how__body { font-size: 18px; }
@@ -587,8 +586,7 @@ section, footer, header { max-width: 100%; }
   .sec-head__title, .p-hero__title { font-size: 30px; }
   .about__stats { flex-direction: column; align-items: flex-start; gap: 20px; }
   .stat-sep { width: 100%; height: 1px; }
-  .footer__signature span { font-size: 84px; line-height: 80px; top: -35px; width: 480px; }
-  .footer__signature { height: 60px; }
+  .footer__signature span { font-size: 84px; }
   .btn-roll { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
