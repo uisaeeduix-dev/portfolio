@@ -336,6 +336,20 @@
     }
   }
 
+  /* نافبار ثابت: حالة مضغوطة بظل خفيف بعد أول سكرول */
+  var navEl = document.querySelector(".nav");
+  if (navEl) {
+    var navTicking = false;
+    var onNavScroll = function () {
+      navEl.classList.toggle("is-scrolled", window.scrollY > 24);
+      navTicking = false;
+    };
+    window.addEventListener("scroll", function () {
+      if (!navTicking) { navTicking = true; window.requestAnimationFrame(onNavScroll); }
+    }, { passive: true });
+    onNavScroll();
+  }
+
   /* وصلنا لآخر السكربت من غير أخطاء: نظام الظهور جاهز */
   window.__saeedRevealsReady = true;
   clearTimeout(revealWatchdog);
