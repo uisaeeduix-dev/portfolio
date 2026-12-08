@@ -63,7 +63,7 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 24px; overflow-x: clip; }
+html { scroll-behavior: smooth; scroll-padding-top: 110px; overflow-x: clip; }
 body {
   font-family: "Thmanyah Sans", "Segoe UI", Tahoma, sans-serif;
   background: var(--bg);
@@ -112,7 +112,9 @@ section, footer, header { max-width: 100%; }
 /* ============================================================
    التنقل — Figma 219:2549
    ============================================================ */
-.nav { background: var(--surface); padding: 52px 120px 32px; transition: background .35s ease; }
+.nav { position: sticky; top: 0; z-index: 200; background: var(--surface); padding: 52px 120px 32px; transition: background .35s ease, padding .35s ease, box-shadow .35s ease; }
+.nav.is-scrolled { padding-top: 12px; padding-bottom: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .08); border-bottom: 1px solid var(--line); }
+[data-theme="dark"] .nav.is-scrolled { box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
 .nav__row {
   position: relative; max-width: var(--content); margin: 0 auto;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
