@@ -224,13 +224,28 @@
 
   /* ---------- كروت «إزاي بشتغل»: تفعيل الكارت اللي في منتصف الشاشة ---------- */
   const stepCards = document.querySelectorAll(".step-card");
-  if (stepCards.length && "IntersectionObserver" in window && !prefersReduced) {
-    const activeIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        e.target.classList.toggle("is-active", e.isIntersecting);
+  const howCards = document.querySelector(".how__cards");
+  if (stepCards.length && howCards) {
+    /* خط التقدّم: يتملي بالأسود مع السكرول، ونقط كل كارت تسوّد لما تعدّيها */
+    let ticking = false;
+    function updateProgress() {
+      ticking = false;
+      const r = howCards.getBoundingClientRect();
+      const line = window.innerHeight * 0.55;
+      const total = Math.max(1, r.height - 16);
+      const p = Math.min(1, Math.max(0, (line - (r.top + 8)) / total));
+      howCards.style.setProperty("--howp", p.toFixed(4));
+      stepCards.forEach(function (c) {
+        const cr = c.getBoundingClientRect();
+        c.classList.toggle("is-done", cr.top + 36 <= line);
+        c.classList.toggle("is-active", cr.top <= line && cr.bottom >= line);
       });
-    }, { rootMargin: "-38% 0px -38% 0px" });
-    stepCards.forEach(function (c) { activeIO.observe(c); });
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(updateProgress); }
+    }, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    updateProgress();
   }
 
   /* ---------- نموذج التواصل -> واتساب ---------- */
